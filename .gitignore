@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# GCP credentials
+*credentials*.json
+*service-account*.json
+
+# Logs
+*.log
+
+# Testing cache
+.pytest_cache/
