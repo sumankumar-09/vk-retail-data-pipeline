@@ -6,5 +6,6 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
+COPY sql/ ./sql/
 
-ENTRYPOINT ["python", "-u", "src/ingest_idempotent.py"]
+ENTRYPOINT ["python", "-u", "src/run_pipeline.py"]
