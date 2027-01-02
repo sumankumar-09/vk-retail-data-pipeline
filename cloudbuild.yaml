@@ -1,0 +1,45 @@
+steps:
+  - id: test
+    name: python:3.12-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -e
+        python -m pip install -r requirements.txt
+        python -m compileall -q src tests
+        python -m unittest discover -s tests -v
+
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag
+      - us-central1-docker.pkg.dev/$PROJECT_ID/retail-pipeline/ingestion:$COMMIT_SHA
+      - .
+
+  - id: push-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - us-central1-docker.pkg.dev/$PROJECT_ID/retail-pipeline/ingestion:$COMMIT_SHA
+
+  - id: update-cloud-run-job
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - jobs
+      - update
+      - retail-ingestion-job
+      - --project=$PROJECT_ID
+      - --region=us-central1
+      - --image=us-central1-docker.pkg.dev/$PROJECT_ID/retail-pipeline/ingestion:$COMMIT_SHA
+      - --service-account=retail-pipeline-sa@$PROJECT_ID.iam.gserviceaccount.com
+      - --args=--project=$PROJECT_ID,--bucket=vk-retail-lab-retail-landing,--region=us-central1
+      - --quiet
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1200s
